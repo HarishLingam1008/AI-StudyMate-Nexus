@@ -95,9 +95,11 @@ function sendGeminiError(res: Response, err: GeminiServiceError) {
 }
 
 // Load Firebase public config for server-side ID token verification (supports Node, Cloud Run, and Vercel)
-function resolveFirebaseApiKey(): string {
-  if (process.env.FIREBASE_API_KEY) {
-    return process.env.FIREBASE_API_KEY.trim();
+function resolveFirebaseConfig(): { apiKey: string; projectId: string } {
+  const envApiKey = (process.env.FIREBASE_API_KEY || '').trim();
+  const envProjectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+  if (envApiKey && envProjectId) {
+    return { apiKey: envApiKey, projectId: envProjectId };
   }
   const candidates = [
     path.resolve(process.cwd(), 'firebase-applet-config.json'),
@@ -107,17 +109,23 @@ function resolveFirebaseApiKey(): string {
   for (const cfgPath of candidates) {
     try {
       if (fs.existsSync(cfgPath)) {
-        const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as { apiKey?: string };
-        if (cfg.apiKey) return cfg.apiKey;
+        const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as {
+          apiKey?: string;
+          projectId?: string;
+        };
+        return {
+          apiKey: envApiKey || (cfg.apiKey || '').trim(),
+          projectId: envProjectId || (cfg.projectId || '').trim(),
+        };
       }
     } catch {
       // Try next candidate
     }
   }
-  return '';
+  return { apiKey: envApiKey, projectId: envProjectId };
 }
 
-const firebaseApiKey = resolveFirebaseApiKey();
+const { apiKey: firebaseApiKey, projectId: firebaseProjectId } = resolveFirebaseConfig();
 
 async function verifyFirebaseBearerToken(req: Request): Promise<{ uid: string; email?: string } | null> {
   const authHeader = req.headers.authorization || '';
@@ -180,6 +188,7 @@ app.get('/api/health', (_req, res) => {
     embeddingModel: EMBEDDING_MODEL,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     firebaseConfigured: Boolean(firebaseApiKey),
+    firebaseProjectId: firebaseProjectId || null,
   });
 });
 

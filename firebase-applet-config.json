@@ -1,12 +1,9 @@
 {
-  "projectId": "gen-lang-client-0189798574",
-  "appId": "1:1047335162044:web:71bd1e44a7d537caf480b9",
-  "apiKey": "AIzaSyC9GsPdOOiqPYtH6NW0QBOxpeG8ZsNoSSc",
-  "authDomain": "gen-lang-client-0189798574.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-7a950621-df93-42a8-81b1-1868d4e7e01c",
-  "storageBucket": "gen-lang-client-0189798574.firebasestorage.app",
-  "messagingSenderId": "1047335162044",
-  "measurementId": "",
-  "oAuthClientId": "1047335162044-67puthb679miajbamsgmkark5lekbhsp.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "apiKey": "AIzaSyCnqifLTDwhudet7c_-3SZUW0SMAxYc2dI",
+  "authDomain": "ai-studymate-nexus.firebaseapp.com",
+  "projectId": "ai-studymate-nexus",
+  "storageBucket": "ai-studymate-nexus.firebasestorage.app",
+  "messagingSenderId": "33084093773",
+  "appId": "1:33084093773:web:ae733b2cd1a51e50a73304",
+  "measurementId": "G-S0SW3X6ZVW"
 }
