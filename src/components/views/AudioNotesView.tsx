@@ -68,8 +68,18 @@ export const AudioNotesView: React.FC = () => {
       setError('Supported formats: MP3, WAV, WebM, M4A, OGG, FLAC, AAC.');
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Audio file must be under 10 MB.');
+    const isLocalOrRunHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.endsWith('.run.app'));
+    const maxAudioBytes = isLocalOrRunHost ? 10 * 1024 * 1024 : 3 * 1024 * 1024;
+    if (file.size > maxAudioBytes) {
+      setError(
+        isLocalOrRunHost
+          ? 'Audio file must be under 10 MB.'
+          : 'Audio file must be under 3 MB on serverless hosting. Compress the clip or paste the transcript below.'
+      );
       return;
     }
     setFileName(file.name);

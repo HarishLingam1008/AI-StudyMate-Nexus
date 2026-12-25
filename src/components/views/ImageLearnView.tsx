@@ -31,14 +31,50 @@ export const ImageLearnView: React.FC = () => {
       setError('Image must be under 7 MB.');
       return;
     }
+
     const reader = new FileReader();
     reader.onload = () => {
       const url = typeof reader.result === 'string' ? reader.result : '';
-      const b64 = url.split(',')[1] || '';
-      setPreviewUrl(url);
-      setMimeType(file.type as 'image/png' | 'image/jpeg' | 'image/webp');
-      setBase64Data(b64);
-      setResult(null);
+      const applyRaw = () => {
+        const b64 = url.split(',')[1] || '';
+        setPreviewUrl(url);
+        setMimeType(file.type as 'image/png' | 'image/jpeg' | 'image/webp');
+        setBase64Data(b64);
+        setResult(null);
+      };
+
+      // Keep requests safely under Vercel's 4.5 MB serverless body limit by compressing large images
+      if (file.size <= 2 * 1024 * 1024) {
+        applyRaw();
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxEdge = 1800;
+        const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          applyRaw();
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const compressedB64 = compressedUrl.split(',')[1] || '';
+        if (compressedB64.length > 4_000_000) {
+          setError('Image is too large even after compression. Please upload a smaller or cropped image.');
+          return;
+        }
+        setPreviewUrl(compressedUrl);
+        setMimeType('image/jpeg');
+        setBase64Data(compressedB64);
+        setResult(null);
+      };
+      img.onerror = applyRaw;
+      img.src = url;
     };
     reader.readAsDataURL(file);
   };
