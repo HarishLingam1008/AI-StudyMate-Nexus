@@ -1,0 +1,6 @@
+{
+  "name": "AI StudyMate",
+  "description": "An intelligent, installable learning and knowledge platform for PDF analysis, cited Q&A, subject mastery, adaptive quizzes, flashcards, and progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
